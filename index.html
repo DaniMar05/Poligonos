@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PoliMundo — Aventura Matemática</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #0f172a;
+    --w1: #f59e0b; --w1d: #d97706; --w1bg: #fef3c7;
+    --w2: #10b981; --w2d: #059669; --w2bg: #d1fae5;
+    --w3: #6366f1; --w3d: #4f46e5; --w3bg: #e0e7ff;
+    --danger: #ef4444;
+    --heart: #f43f5e;
+    --card: rgba(255,255,255,0.97);
+    --shadow: 0 8px 32px rgba(0,0,0,0.18);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #0f172a;
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #1e293b;
+  }
+
+  /* ── STARS BG ── */
+  #stars {
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, #1e1b4b 0%, #0f172a 70%);
+    overflow: hidden;
+  }
+  #stars::before, #stars::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 40%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 10%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 60%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 25%, #fff 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 15% 75%, #c7d2fe 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 45% 85%, #c7d2fe 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 90% 80%, #c7d2fe 0%, transparent 100%),
+      radial-gradient(2px 2px at 25% 55%, #fef08a 0%, transparent 100%),
+      radial-gradient(2px 2px at 65% 30%, #fef08a 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 90%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 95% 5%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 20%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 45%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 70%, #fff 0%, transparent 100%);
+    opacity: 0.8;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none; position: relative; z-index: 10;
+    min-height: 100vh; padding: 20px;
+    justify-content: center; align-items: center;
+    flex-direction: column;
+  }
+  .screen.active { display: flex; }
+
+  /* ── WELCOME ── */
+  .welcome-card {
+    background: var(--card);
+    border-radius: 32px;
+    padding: 48px 40px;
+    max-width: 520px; width: 100%;
+    box-shadow: var(--shadow), 0 0 0 4px rgba(245,158,11,0.3);
+    text-align: center;
+    animation: popIn 0.6s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.7) translateY(40px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 3.2rem;
+    background: linear-gradient(135deg, #f59e0b, #ef4444, #6366f1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .logo-sub {
+    font-size: 1.05rem; color: #64748b; font-weight: 600;
+    margin-bottom: 28px;
+  }
+  .teacher-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; border-radius: 50px; padding: 8px 20px;
+    font-size: 0.9rem; font-weight: 700; margin-bottom: 28px;
+    letter-spacing: 0.5px;
+  }
+
+  .worlds-preview {
+    display: flex; gap: 12px; justify-content: center; margin-bottom: 32px;
+  }
+  .world-chip {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 14px 16px; border-radius: 18px; flex: 1;
+    font-size: 0.78rem; font-weight: 700; gap: 6px;
+  }
+  .world-chip .wicon { font-size: 1.8rem; }
+  .wc1 { background: #fef3c7; color: #92400e; border: 2px solid #f59e0b; }
+  .wc2 { background: #d1fae5; color: #065f46; border: 2px solid #10b981; }
+  .wc3 { background: #e0e7ff; color: #3730a3; border: 2px solid #6366f1; }
+
+  .input-group {
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  .input-group label {
+    display: block; font-weight: 700; margin-bottom: 8px;
+    color: #374151; font-size: 0.95rem;
+  }
+  .input-group input {
+    width: 100%; padding: 14px 18px;
+    border: 2.5px solid #e2e8f0; border-radius: 14px;
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 600;
+    outline: none; transition: border 0.2s, box-shadow 0.2s;
+    background: #f8fafc;
+  }
+  .input-group input:focus {
+    border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 15px 36px; border-radius: 50px; border: none; cursor: pointer;
+    font-family: 'Fredoka One', cursive; font-size: 1.2rem; letter-spacing: 0.5px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.2); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: #fff; width: 100%;
+  }
+  .btn-w1 { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+  .btn-w2 { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+  .btn-w3 { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; }
+
+  /* ── WORLD INTRO ── */
+  .world-intro-card {
+    background: var(--card);
+    border-radius: 32px; padding: 48px 40px;
+    max-width: 520px; width: 100%;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: slideUp 0.5s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  .world-icon-big { font-size: 5rem; margin-bottom: 16px; animation: bounce 1.5s infinite; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .world-title {
+    font-family: 'Fredoka One', cursive; font-size: 2rem; margin-bottom: 8px;
+  }
+  .world-desc { color: #64748b; font-size: 1rem; line-height: 1.6; margin-bottom: 28px; }
+  .rules-box {
+    background: #f8fafc; border-radius: 16px; padding: 16px 20px;
+    margin-bottom: 28px; text-align: left;
+  }
+  .rules-box p { font-size: 0.9rem; color: #374151; margin-bottom: 6px; font-weight: 600; }
+  .rules-box p:last-child { margin-bottom: 0; }
+
+  /* ── GAME SCREEN ── */
+  .game-wrapper {
+    width: 100%; max-width: 640px;
+    animation: slideUp 0.4s ease;
+  }
+
+  .hud {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; padding: 0 4px;
+  }
+  .hud-world {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem; color: #fff;
+    background: rgba(255,255,255,0.12);
+    padding: 6px 16px; border-radius: 50px;
+  }
+  .hearts { display: flex; gap: 5px; }
+  .heart { font-size: 1.5rem; transition: transform 0.3s; }
+  .heart.lost { filter: grayscale(1); opacity: 0.3; transform: scale(0.8); }
+  .progress-text { font-size: 0.9rem; color: rgba(255,255,255,0.7); font-weight: 700; }
+
+  .question-card {
+    background: var(--card);
+    border-radius: 28px; padding: 32px 30px;
+    box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: var(--timer-bar-color, #6366f1);
+    animation: timerShrink 30s linear forwards;
+    transform-origin: left;
+  }
+  @keyframes timerShrink {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+  }
+
+  .q-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px;
+  }
+  .q-number {
+    font-family: 'Fredoka One', cursive; font-size: 0.9rem;
+    padding: 5px 14px; border-radius: 50px; color: #fff;
+  }
+  .timer-display {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'Fredoka One', cursive; font-size: 1.3rem;
+  }
+  .timer-count { min-width: 28px; text-align: right; }
+  .timer-warn { color: #ef4444; animation: pulse 0.5s infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+  .q-text {
+    font-size: 1.1rem; font-weight: 700; color: #1e293b;
+    line-height: 1.5; margin-bottom: 24px;
+  }
+  .q-image {
+    text-align: center; font-size: 4rem; margin-bottom: 20px;
+    animation: popIn 0.4s ease;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 15px 20px; border-radius: 16px;
+    border: 2.5px solid #e2e8f0; background: #f8fafc;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem; font-weight: 700; color: #374151;
+    transition: all 0.2s; text-align: left;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: #6366f1; background: #eef2ff;
+    transform: translateX(4px);
+  }
+  .option-letter {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #e2e8f0; display: flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka One', cursive; font-size: 0.9rem;
+    flex-shrink: 0; transition: background 0.2s;
+  }
+  .option-btn:hover:not(:disabled) .option-letter { background: #6366f1; color: #fff; }
+  .option-btn.correct { border-color: #10b981; background: #d1fae5; }
+  .option-btn.correct .option-letter { background: #10b981; color: #fff; }
+  .option-btn.wrong { border-color: #ef4444; background: #fee2e2; }
+  .option-btn.wrong .option-letter { background: #ef4444; color: #fff; }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-msg {
+    margin-top: 18px; padding: 14px 20px; border-radius: 14px;
+    font-weight: 700; font-size: 0.95rem; text-align: center;
+    display: none; animation: popIn 0.3s ease;
+  }
+  .feedback-msg.correct { background: #d1fae5; color: #065f46; display: block; }
+  .feedback-msg.wrong   { background: #fee2e2; color: #991b1b; display: block; }
+
+  /* ── WORLD COMPLETE ── */
+  .complete-card {
+    background: var(--card);
+    border-radius: 32px; padding: 48px 36px;
+    max-width: 520px; width: 100%;
+    text-align: center; box-shadow: var(--shadow);
+    animation: popIn 0.6s cubic-bezier(.34,1.56,.64,1);
+  }
+  .complete-icon { font-size: 5rem; margin-bottom: 16px; }
+  .complete-title { font-family: 'Fredoka One', cursive; font-size: 2.2rem; margin-bottom: 8px; }
+  .complete-score-ring {
+    width: 120px; height: 120px; margin: 24px auto;
+    border-radius: 50%; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka One', cursive; font-size: 2rem;
+  }
+
+  /* ── GAME OVER ── */
+  .gameover-card {
+    background: var(--card);
+    border-radius: 32px; padding: 48px 36px;
+    max-width: 480px; width: 100%;
+    text-align: center; box-shadow: var(--shadow);
+    animation: shake 0.5s ease;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-8px); }
+    40%,80% { transform: translateX(8px); }
+  }
+
+  /* ── FINAL SCREEN ── */
+  .final-card {
+    background: var(--card);
+    border-radius: 32px; padding: 48px 36px;
+    max-width: 560px; width: 100%;
+    text-align: center; box-shadow: var(--shadow);
+    animation: popIn 0.7s cubic-bezier(.34,1.56,.64,1);
+  }
+  .diploma-header {
+    background: linear-gradient(135deg, #f59e0b, #ef4444, #6366f1);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Fredoka One', cursive; font-size: 2.5rem; margin-bottom: 8px;
+  }
+  .diploma-sub { color: #64748b; font-size: 0.95rem; margin-bottom: 24px; }
+  .student-name-display {
+    font-family: 'Fredoka One', cursive; font-size: 2rem;
+    color: #6366f1; margin-bottom: 8px;
+  }
+  .world-scores {
+    display: flex; gap: 12px; margin: 24px 0;
+  }
+  .ws-card {
+    flex: 1; padding: 16px 12px; border-radius: 18px; text-align: center;
+  }
+  .ws1 { background: #fef3c7; border: 2px solid #f59e0b; }
+  .ws2 { background: #d1fae5; border: 2px solid #10b981; }
+  .ws3 { background: #e0e7ff; border: 2px solid #6366f1; }
+  .ws-label { font-size: 0.75rem; font-weight: 800; margin-bottom: 4px; color: #374151; }
+  .ws-num { font-family: 'Fredoka One', cursive; font-size: 1.6rem; }
+  .ws1 .ws-num { color: #d97706; }
+  .ws2 .ws-num { color: #059669; }
+  .ws3 .ws-num { color: #4f46e5; }
+
+  .total-score-big {
+    background: linear-gradient(135deg, #f59e0b, #ef4444, #6366f1);
+    border-radius: 24px; padding: 24px; margin: 20px 0;
+    color: #fff;
+  }
+  .ts-label { font-size: 0.9rem; font-weight: 700; opacity: 0.85; margin-bottom: 6px; }
+  .ts-num { font-family: 'Fredoka One', cursive; font-size: 3.5rem; line-height: 1; }
+  .ts-sub { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+
+  .medal { font-size: 4rem; margin-bottom: 8px; animation: bounce 1.5s infinite; }
+  .praise { font-size: 1.1rem; font-weight: 700; color: #374151; margin-bottom: 28px; line-height: 1.5; }
+  .teacher-sign { color: #64748b; font-size: 0.88rem; margin-top: 16px; font-style: italic; }
+
+  /* ── CONFETTI ── */
+  .confetti-piece {
+    position: fixed; top: -10px; border-radius: 3px;
+    animation: confettiFall linear forwards;
+    z-index: 999; pointer-events: none;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── NEXT BTN PULSE ── */
+  .btn-pulse { animation: btnPulse 1.5s infinite; }
+  @keyframes btnPulse {
+    0%,100% { box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+    50% { box-shadow: 0 6px 30px rgba(99,102,241,0.4); }
+  }
+
+  .divider { width: 60px; height: 4px; border-radius: 4px; margin: 12px auto 20px; }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<!-- ══ SCREEN: WELCOME ══ -->
+<div class="screen active" id="screen-welcome">
+  <div class="welcome-card">
+    <div class="logo">PoliMundo</div>
+    <div class="logo-sub">Aventura Matemática de Polígonos</div>
+    <div class="teacher-badge">👩‍🏫 Prof. Daniela Mariño · Lic. Matemáticas</div>
+
+    <div class="worlds-preview">
+      <div class="world-chip wc1">
+        <span class="wicon">🔷</span>Mundo 1<br>Nombres y<br>Tipos
+      </div>
+      <div class="world-chip wc2">
+        <span class="wicon">📐</span>Mundo 2<br>Lados y<br>Aristas
+      </div>
+      <div class="world-chip wc3">
+        <span class="wicon">📏</span>Mundo 3<br>Perímetro
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>¿Cuál es tu nombre, explorador/a?</label>
+      <input type="text" id="student-name" placeholder="Escribe tu nombre aquí..." maxlength="40">
+    </div>
+    <button class="btn btn-primary" onclick="startGame()">
+      🚀 ¡Comenzar Aventura!
+    </button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: WORLD INTRO ══ -->
+<div class="screen" id="screen-world-intro">
+  <div class="world-intro-card" id="world-intro-content"></div>
+</div>
+
+<!-- ══ SCREEN: GAME ══ -->
+<div class="screen" id="screen-game">
+  <div class="game-wrapper">
+    <div class="hud">
+      <div class="hud-world" id="hud-world-label">Mundo 1</div>
+      <div class="hearts" id="hud-hearts"></div>
+      <div class="progress-text" id="hud-progress">Pregunta 1/5</div>
+    </div>
+    <div class="question-card" id="question-card">
+      <div class="q-header">
+        <div class="q-number" id="q-number-badge">P1</div>
+        <div class="timer-display">
+          ⏱ <span class="timer-count" id="timer-count">30</span>s
+        </div>
+      </div>
+      <div class="q-image" id="q-image"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+      <div class="feedback-msg" id="feedback-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: WORLD COMPLETE ══ -->
+<div class="screen" id="screen-world-complete">
+  <div class="complete-card" id="world-complete-content"></div>
+</div>
+
+<!-- ══ SCREEN: GAME OVER ══ -->
+<div class="screen" id="screen-gameover">
+  <div class="gameover-card" id="gameover-content"></div>
+</div>
+
+<!-- ══ SCREEN: FINAL ══ -->
+<div class="screen" id="screen-final">
+  <div class="final-card" id="final-content"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  BANCO DE PREGUNTAS
+// ═══════════════════════════════════════════════════════
+const WORLDS = [
+  {
+    id: 1,
+    name: "Mundo 1",
+    title: "Nombres y Tipos de Polígonos",
+    icon: "🔷",
+    color: "#f59e0b",
+    dark: "#d97706",
+    bg: "#fef3c7",
+    btnClass: "btn-w1",
+    desc: "En este mundo aprenderás los nombres de los polígonos y la diferencia entre polígonos regulares e irregulares.",
+    questions: shuffle([
+      {
+        text: "¿Cómo se llama el polígono que tiene exactamente 3 lados?",
+        image: "🔺",
+        options: ["Cuadrado", "Triángulo", "Pentágono", "Hexágono"],
+        correct: 1,
+        explanation: "¡Un triángulo tiene exactamente 3 lados!"
+      },
+      {
+        text: "¿Cuántos lados tiene un pentágono?",
+        image: "⬠",
+        options: ["4 lados", "6 lados", "5 lados", "8 lados"],
+        correct: 2,
+        explanation: "¡El pentágono tiene 5 lados! Penta = 5."
+      },
+      {
+        text: "Un polígono REGULAR es aquel que tiene...",
+        image: "🔵",
+        options: ["Todos sus lados y ángulos iguales", "Solo los lados iguales", "Solo los ángulos iguales", "Lados y ángulos diferentes"],
+        correct: 0,
+        explanation: "Un polígono regular tiene todos sus lados Y ángulos iguales."
+      },
+      {
+        text: "¿Cuál de estos es un ejemplo de polígono IRREGULAR?",
+        image: "🟣",
+        options: ["Un cuadrado", "Un triángulo equilátero", "Un rectángulo con lados distintos", "Un hexágono regular"],
+        correct: 2,
+        explanation: "Un rectángulo tiene ángulos iguales pero sus lados son distintos, por eso es irregular."
+      },
+      {
+        text: "¿Cómo se llama el polígono de 6 lados?",
+        image: "⬡",
+        options: ["Heptágono", "Octágono", "Pentágono", "Hexágono"],
+        correct: 3,
+        explanation: "Hexa = 6. ¡El hexágono tiene 6 lados!"
+      },
+      {
+        text: "¿Cuántos lados tiene un octágono?",
+        image: "🛑",
+        options: ["6 lados", "7 lados", "8 lados", "10 lados"],
+        correct: 2,
+        explanation: "Octa = 8. ¡El octágono tiene 8 lados como la señal de PARE!"
+      },
+      {
+        text: "El cuadrado es un polígono...",
+        image: "🟦",
+        options: ["Irregular, sus ángulos varían", "Regular, todos sus lados y ángulos son iguales", "Irregular, sus lados son diferentes", "No es un polígono"],
+        correct: 1,
+        explanation: "El cuadrado tiene 4 lados iguales y 4 ángulos iguales de 90°. ¡Es regular!"
+      },
+      {
+        text: "¿Qué nombre recibe un polígono de 7 lados?",
+        image: "🔹",
+        options: ["Hexágono", "Heptágono", "Octágono", "Nonágono"],
+        correct: 1,
+        explanation: "Hepta = 7. ¡El heptágono tiene 7 lados!"
+      },
+      {
+        text: "Un triángulo con lados de 3 cm, 4 cm y 5 cm es...",
+        image: "🔺",
+        options: ["Regular, porque es un triángulo", "Irregular, porque sus lados son diferentes", "Regular, porque tiene 3 lados", "No es un polígono"],
+        correct: 1,
+        explanation: "Como sus lados miden diferente (3, 4 y 5 cm), es un triángulo irregular."
+      },
+      {
+        text: "¿Cuántos lados tiene un decágono?",
+        image: "🔟",
+        options: ["8 lados", "9 lados", "12 lados", "10 lados"],
+        correct: 3,
+        explanation: "Deca = 10. ¡El decágono tiene exactamente 10 lados!"
+      }
+    ]).slice(0, 5)
+  },
+  {
+    id: 2,
+    name: "Mundo 2",
+    title: "Lados y Aristas del Polígono",
+    icon: "📐",
+    color: "#10b981",
+    dark: "#059669",
+    bg: "#d1fae5",
+    btnClass: "btn-w2",
+    desc: "Explorarás los lados (aristas) que forman los polígonos. Aprenderás a identificarlos y contarlos correctamente.",
+    questions: shuffle([
+      {
+        text: "¿Qué es una arista (lado) en un polígono?",
+        image: "📏",
+        options: ["Un punto donde se unen dos lados", "Un segmento de recta que forma el borde del polígono", "El área interior del polígono", "El centro del polígono"],
+        correct: 1,
+        explanation: "¡Correcto! Una arista o lado es un segmento de recta que forma parte del borde."
+      },
+      {
+        text: "¿Cuántas aristas tiene un triángulo?",
+        image: "🔺",
+        options: ["2 aristas", "4 aristas", "3 aristas", "6 aristas"],
+        correct: 2,
+        explanation: "Un triángulo tiene exactamente 3 aristas (lados)."
+      },
+      {
+        text: "Un hexágono tiene el doble de aristas que un...",
+        image: "⬡",
+        options: ["Octágono", "Triángulo", "Decágono", "Pentágono"],
+        correct: 1,
+        explanation: "El hexágono tiene 6 aristas y el triángulo tiene 3. ¡6 = 3 × 2!"
+      },
+      {
+        text: "¿Cuántas aristas tiene un cuadrilátero?",
+        image: "🟧",
+        options: ["3 aristas", "4 aristas", "5 aristas", "6 aristas"],
+        correct: 1,
+        explanation: "Cuadrilátero = 4 lados. ¡Siempre tiene 4 aristas!"
+      },
+      {
+        text: "Si un polígono tiene 8 aristas, ¿cómo se llama?",
+        image: "🛑",
+        options: ["Heptágono", "Hexágono", "Nonágono", "Octágono"],
+        correct: 3,
+        explanation: "8 aristas = Octágono. Octa = 8."
+      },
+      {
+        text: "¿En qué se diferencia una arista de un vértice en un polígono?",
+        image: "📐",
+        options: ["Son lo mismo", "La arista es un segmento; el vértice es el punto donde se unen las aristas", "El vértice es un segmento; la arista es un punto", "Ninguna opción es correcta"],
+        correct: 1,
+        explanation: "¡Exacto! Arista = segmento (lado). Vértice = punto de unión entre dos aristas."
+      },
+      {
+        text: "Un polígono regular de 5 aristas tiene todos sus lados...",
+        image: "⬠",
+        options: ["Todos diferentes", "Todos iguales entre sí", "Solo 2 iguales", "Depende del polígono"],
+        correct: 1,
+        explanation: "En un pentágono REGULAR, las 5 aristas miden exactamente lo mismo."
+      },
+      {
+        text: "¿Cuántas aristas tiene un nonágono?",
+        image: "🔷",
+        options: ["7 aristas", "10 aristas", "8 aristas", "9 aristas"],
+        correct: 3,
+        explanation: "Nona = 9. ¡El nonágono tiene 9 aristas!"
+      },
+      {
+        text: "¿Qué relación existe entre el número de aristas y el número de vértices en un polígono?",
+        image: "🔵",
+        options: ["Hay siempre más aristas que vértices", "Son siempre iguales", "Hay siempre más vértices que aristas", "No tienen relación"],
+        correct: 1,
+        explanation: "¡En todo polígono el número de aristas siempre es igual al número de vértices!"
+      },
+      {
+        text: "Un polígono tiene 10 aristas. ¿Cuántos vértices tiene?",
+        image: "🔟",
+        options: ["8 vértices", "11 vértices", "10 vértices", "9 vértices"],
+        correct: 2,
+        explanation: "¡Aristas = Vértices siempre! Si tiene 10 aristas, tiene 10 vértices."
+      }
+    ]).slice(0, 5)
+  },
+  {
+    id: 3,
+    name: "Mundo 3",
+    title: "Perímetro de Polígonos",
+    icon: "📏",
+    color: "#6366f1",
+    dark: "#4f46e5",
+    bg: "#e0e7ff",
+    btnClass: "btn-w3",
+    desc: "¡El mundo final! Aquí calcularás el perímetro de distintos polígonos usando las fórmulas correctas.",
+    questions: shuffle([
+      {
+        text: "¿Qué es el perímetro de un polígono?",
+        image: "📐",
+        options: ["El área del interior del polígono", "La suma de todos sus lados", "El número de vértices", "La longitud del lado más largo"],
+        correct: 1,
+        explanation: "¡El perímetro es la suma de todos los lados del polígono!"
+      },
+      {
+        text: "¿Cuál es el perímetro de un cuadrado con lado de 5 cm?",
+        image: "🟦",
+        options: ["10 cm", "25 cm", "15 cm", "20 cm"],
+        correct: 3,
+        explanation: "P = 4 × lado = 4 × 5 = 20 cm. ¡Todos los lados del cuadrado son iguales!"
+      },
+      {
+        text: "Un triángulo tiene lados de 3 cm, 4 cm y 5 cm. ¿Cuál es su perímetro?",
+        image: "🔺",
+        options: ["10 cm", "12 cm", "7 cm", "15 cm"],
+        correct: 1,
+        explanation: "P = 3 + 4 + 5 = 12 cm. ¡Se suman todos los lados!"
+      },
+      {
+        text: "¿Cuál es la fórmula del perímetro de un cuadrado?",
+        image: "🟦",
+        options: ["P = lado × lado", "P = 2 × (largo + ancho)", "P = 4 × lado", "P = 3 × lado"],
+        correct: 2,
+        explanation: "Como los 4 lados son iguales: P = 4 × lado."
+      },
+      {
+        text: "Un rectángulo mide 8 cm de largo y 3 cm de ancho. ¿Cuál es su perímetro?",
+        image: "🟧",
+        options: ["24 cm", "11 cm", "22 cm", "44 cm"],
+        correct: 2,
+        explanation: "P = 2 × (8 + 3) = 2 × 11 = 22 cm."
+      },
+      {
+        text: "Un hexágono regular tiene cada lado de 6 cm. ¿Cuál es su perímetro?",
+        image: "⬡",
+        options: ["30 cm", "42 cm", "36 cm", "24 cm"],
+        correct: 2,
+        explanation: "P = 6 × 6 = 36 cm. El hexágono tiene 6 lados iguales."
+      },
+      {
+        text: "Si el perímetro de un cuadrado es 28 cm, ¿cuánto mide cada lado?",
+        image: "🟦",
+        options: ["4 cm", "8 cm", "6 cm", "7 cm"],
+        correct: 3,
+        explanation: "Lado = P ÷ 4 = 28 ÷ 4 = 7 cm."
+      },
+      {
+        text: "Un pentágono regular tiene perímetro de 45 cm. ¿Cuánto mide cada lado?",
+        image: "⬠",
+        options: ["8 cm", "10 cm", "9 cm", "5 cm"],
+        correct: 2,
+        explanation: "Lado = P ÷ 5 = 45 ÷ 5 = 9 cm."
+      },
+      {
+        text: "¿Cuál es el perímetro de un triángulo equilátero con lado de 7 cm?",
+        image: "🔺",
+        options: ["14 cm", "49 cm", "28 cm", "21 cm"],
+        correct: 3,
+        explanation: "P = 3 × 7 = 21 cm. ¡El triángulo equilátero tiene 3 lados iguales!"
+      },
+      {
+        text: "Un polígono irregular tiene lados de 2, 4, 6, 3 y 5 cm. ¿Cuál es su perímetro?",
+        image: "🔷",
+        options: ["18 cm", "20 cm", "16 cm", "22 cm"],
+        correct: 1,
+        explanation: "P = 2 + 4 + 6 + 3 + 5 = 20 cm."
+      }
+    ]).slice(0, 5)
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+//  ESTADO DEL JUEGO
+// ═══════════════════════════════════════════════════════
+let state = {
+  studentName: '',
+  currentWorld: 0,
+  currentQuestion: 0,
+  lives: 3,
+  score: [0, 0, 0],
+  timerInterval: null,
+  timerValue: 30,
+  answered: false
+};
+
+// ═══════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setWorldColors(world) {
+  const w = WORLDS[world];
+  document.documentElement.style.setProperty('--timer-bar-color', w.color);
+  document.querySelector('.q-number')?.setAttribute('style',
+    `background: linear-gradient(135deg, ${w.color}, ${w.dark}); color: #fff;`
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+//  START GAME
+// ═══════════════════════════════════════════════════════
+function startGame() {
+  const nameInput = document.getElementById('student-name').value.trim();
+  if (!nameInput) {
+    document.getElementById('student-name').focus();
+    document.getElementById('student-name').style.borderColor = '#ef4444';
+    setTimeout(() => document.getElementById('student-name').style.borderColor = '', 1500);
+    return;
+  }
+  state.studentName = nameInput;
+  state.currentWorld = 0;
+  state.score = [0, 0, 0];
+  showWorldIntro(0);
+}
+
+// ═══════════════════════════════════════════════════════
+//  WORLD INTRO
+// ═══════════════════════════════════════════════════════
+function showWorldIntro(worldIdx) {
+  state.currentWorld = worldIdx;
+  state.currentQuestion = 0;
+  state.lives = 3;
+  state.answered = false;
+  const w = WORLDS[worldIdx];
+
+  document.getElementById('world-intro-content').innerHTML = `
+    <div class="world-icon-big">${w.icon}</div>
+    <div class="world-title" style="color:${w.dark}">${w.name}: ${w.title}</div>
+    <div class="divider" style="background:${w.color}"></div>
+    <div class="world-desc">¡Hola <strong>${state.studentName}</strong>! ${w.desc}</div>
+    <div class="rules-box">
+      <p>❤️ Tienes <strong>3 vidas</strong> por mundo</p>
+      <p>⏱️ <strong>30 segundos</strong> por pregunta</p>
+      <p>⭐ <strong>5 preguntas</strong> para completar el mundo</p>
+      <p>💀 Si pierdes todas las vidas, ¡repites el mundo!</p>
+    </div>
+    <button class="btn ${w.btnClass} btn-pulse" onclick="startWorld()">
+      ${w.icon} ¡Entrar al ${w.name}!
+    </button>
+  `;
+  showScreen('screen-world-intro');
+}
+
+// ═══════════════════════════════════════════════════════
+//  START WORLD
+// ═══════════════════════════════════════════════════════
+function startWorld() {
+  showScreen('screen-game');
+  loadQuestion();
+}
+
+// ═══════════════════════════════════════════════════════
+//  LOAD QUESTION
+// ═══════════════════════════════════════════════════════
+function loadQuestion() {
+  const w = WORLDS[state.currentWorld];
+  const q = w.questions[state.currentQuestion];
+  state.answered = false;
+
+  // HUD
+  document.getElementById('hud-world-label').textContent = w.name;
+  document.getElementById('hud-progress').textContent =
+    `Pregunta ${state.currentQuestion + 1}/5`;
+
+  // Hearts
+  let heartsHTML = '';
+  for (let i = 0; i < 3; i++) {
+    heartsHTML += `<span class="heart ${i >= state.lives ? 'lost' : ''}">❤️</span>`;
+  }
+  document.getElementById('hud-hearts').innerHTML = heartsHTML;
+
+  // Question number badge color
+  document.getElementById('q-number-badge').textContent = `P${state.currentQuestion + 1}`;
+  document.getElementById('q-number-badge').style.background =
+    `linear-gradient(135deg, ${w.color}, ${w.dark})`;
+  document.getElementById('q-number-badge').style.color = '#fff';
+
+  // Q image & text
+  document.getElementById('q-image').textContent = q.image || '';
+  document.getElementById('q-text').textContent = q.text;
+
+  // Options
+  const letters = ['A', 'B', 'C', 'D'];
+  let optHTML = '';
+  q.options.forEach((opt, i) => {
+    optHTML += `
+      <button class="option-btn" onclick="selectAnswer(${i})">
+        <span class="option-letter">${letters[i]}</span>
+        ${opt}
+      </button>`;
+  });
+  document.getElementById('q-options').innerHTML = optHTML;
+  document.getElementById('feedback-msg').className = 'feedback-msg';
+  document.getElementById('feedback-msg').textContent = '';
+
+  // Timer bar restart
+  const card = document.getElementById('question-card');
+  card.style.setProperty('--timer-bar-color', w.color);
+  // Force reflow to restart animation
+  card.classList.remove('timer-restart');
+  void card.offsetWidth;
+
+  // Reset the ::before animation by cloning trick
+  const oldBar = card.querySelector('::before');
+  card.style.cssText = card.style.cssText; // trigger reflow
+
+  // Actually restart timer bar via re-injection
+  restartTimerBar(w.color);
+
+  startTimer();
+}
+
+function restartTimerBar(color) {
+  const card = document.getElementById('question-card');
+  // Remove existing style tag for timer
+  const old = document.getElementById('dynamic-timer-style');
+  if (old) old.remove();
+  const style = document.createElement('style');
+  style.id = 'dynamic-timer-style';
+  style.textContent = `
+    #question-card::before {
+      background: ${color};
+      animation: none;
+    }
+  `;
+  document.head.appendChild(style);
+  void card.offsetWidth;
+  style.textContent = `
+    #question-card::before {
+      background: ${color};
+      animation: timerShrink 30s linear forwards;
+    }
+  `;
+}
+
+// ═══════════════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════════════
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerValue = 30;
+  updateTimerDisplay();
+  state.timerInterval = setInterval(() => {
+    state.timerValue--;
+    updateTimerDisplay();
+    if (state.timerValue <= 0) {
+      clearInterval(state.timerInterval);
+      if (!state.answered) timeOut();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-count');
+  el.textContent = state.timerValue;
+  if (state.timerValue <= 10) {
+    el.parentElement.classList.add('timer-warn');
+  } else {
+    el.parentElement.classList.remove('timer-warn');
+  }
+}
+
+function timeOut() {
+  state.answered = true;
+  const w = WORLDS[state.currentWorld];
+  const q = w.questions[state.currentQuestion];
+  // Mark correct answer
+  const btns = document.querySelectorAll('.option-btn');
+  btns[q.correct].classList.add('correct');
+  btns.forEach(b => b.disabled = true);
+  showFeedback(false, `⏰ ¡Tiempo! La respuesta era: ${q.options[q.correct]}`);
+  loseLife();
+}
+
+// ═══════════════════════════════════════════════════════
+//  SELECT ANSWER
+// ═══════════════════════════════════════════════════════
+function selectAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+  clearInterval(state.timerInterval);
+
+  const w = WORLDS[state.currentWorld];
+  const q = w.questions[state.currentQuestion];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  if (idx === q.correct) {
+    btns[idx].classList.add('correct');
+    showFeedback(true, `✅ ¡Correcto! ${q.explanation}`);
+    state.score[state.currentWorld]++;
+    setTimeout(nextQuestion, 2000);
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.correct].classList.add('correct');
+    showFeedback(false, `❌ ¡Incorrecto! ${q.explanation}`);
+    loseLife();
+  }
+}
+
+function showFeedback(correct, msg) {
+  const el = document.getElementById('feedback-msg');
+  el.className = 'feedback-msg ' + (correct ? 'correct' : 'wrong');
+  el.textContent = msg;
+}
+
+function loseLife() {
+  state.lives--;
+  const hearts = document.querySelectorAll('.heart');
+  if (hearts[state.lives]) hearts[state.lives].classList.add('lost');
+
+  if (state.lives <= 0) {
+    setTimeout(showGameOver, 2000);
+  } else {
+    setTimeout(nextQuestion, 2500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  NEXT QUESTION
+// ═══════════════════════════════════════════════════════
+function nextQuestion() {
+  state.currentQuestion++;
+  if (state.currentQuestion >= 5) {
+    showWorldComplete();
+  } else {
+    loadQuestion();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  GAME OVER
+// ═══════════════════════════════════════════════════════
+function showGameOver() {
+  clearInterval(state.timerInterval);
+  const w = WORLDS[state.currentWorld];
+  document.getElementById('gameover-content').innerHTML = `
+    <div style="font-size:4rem;margin-bottom:16px">💔</div>
+    <div style="font-family:'Fredoka One',cursive;font-size:2rem;color:#ef4444;margin-bottom:8px">¡Sin Vidas!</div>
+    <div class="divider" style="background:#ef4444"></div>
+    <p style="color:#64748b;margin-bottom:24px;font-size:1rem;line-height:1.6">
+      ¡No te rindas, <strong>${state.studentName}</strong>! <br>
+      Tienes que volver a intentar el <strong>${w.name}</strong>.
+    </p>
+    <div style="font-size:2.5rem;margin-bottom:24px">💪🎯</div>
+    <button class="btn ${w.btnClass}" onclick="retryWorld()">
+      🔄 ¡Intentar de Nuevo el ${w.name}!
+    </button>
+  `;
+  showScreen('screen-gameover');
+}
+
+function retryWorld() {
+  showWorldIntro(state.currentWorld);
+}
+
+// ═══════════════════════════════════════════════════════
+//  WORLD COMPLETE
+// ═══════════════════════════════════════════════════════
+function showWorldComplete() {
+  clearInterval(state.timerInterval);
+  const w = WORLDS[state.currentWorld];
+  const score = state.score[state.currentWorld];
+  const pct = Math.round((score / 5) * 100);
+  const stars = score >= 5 ? '⭐⭐⭐' : score >= 3 ? '⭐⭐' : '⭐';
+  const msg = score === 5 ? '¡Perfecto! ¡Eres una estrella!' :
+              score >= 4 ? '¡Excelente trabajo!' :
+              score >= 3 ? '¡Muy bien, lo lograste!' : '¡Sigue practicando!';
+
+  const isLast = state.currentWorld === WORLDS.length - 1;
+
+  document.getElementById('world-complete-content').innerHTML = `
+    <div style="font-size:4rem;margin-bottom:8px">🎉</div>
+    <div class="complete-title" style="color:${w.dark}">¡${w.name} Completado!</div>
+    <div class="divider" style="background:${w.color}"></div>
+    <div style="font-size:2rem;margin:12px 0">${stars}</div>
+    <div style="background:${w.bg};border:2.5px solid ${w.color};border-radius:20px;padding:20px;margin:20px 0">
+      <div style="font-family:'Fredoka One',cursive;font-size:2.8rem;color:${w.dark}">${score}/5</div>
+      <div style="font-size:0.95rem;color:#374151;font-weight:700">respuestas correctas · ${pct}% de aciertos</div>
+    </div>
+    <p style="color:#64748b;font-size:1rem;margin-bottom:24px;font-weight:700">${msg}</p>
+    <button class="btn ${isLast ? 'btn-primary' : w.btnClass} btn-pulse" 
+      onclick="${isLast ? 'showFinal()' : 'goNextWorld()'}">
+      ${isLast ? '🏆 ¡Ver mi Diploma!' : `${WORLDS[state.currentWorld + 1].icon} ¡Al ${WORLDS[state.currentWorld + 1].name}!`}
+    </button>
+  `;
+  showScreen('screen-world-complete');
+}
+
+function goNextWorld() {
+  showWorldIntro(state.currentWorld + 1);
+}
+
+// ═══════════════════════════════════════════════════════
+//  FINAL SCREEN + CONFETTI
+// ═══════════════════════════════════════════════════════
+function showFinal() {
+  const total = state.score.reduce((a, b) => a + b, 0);
+  const pct = Math.round((total / 15) * 100);
+
+  let medal, praise;
+  if (pct >= 93) {
+    medal = '🥇';
+    praise = `¡Desempeño SOBRESALIENTE! Demostraste dominar los polígonos con maestría. ¡La prof. Daniela está muy orgullosa de ti!`;
+  } else if (pct >= 80) {
+    medal = '🥈';
+    praise = `¡Desempeño EXCELENTE! Tienes un gran conocimiento sobre polígonos. ¡Sigue así, vas muy bien!`;
+  } else if (pct >= 60) {
+    medal = '🥉';
+    praise = `¡Buen desempeño! Lograste completar la aventura. Sigue repasando los conceptos para mejorar aún más.`;
+  } else {
+    medal = '🎖️';
+    praise = `¡Lo lograste! Completaste la aventura. Practica más para afianzar tus conocimientos sobre polígonos.`;
+  }
+
+  const today = new Date().toLocaleDateString('es-CO', { day:'numeric', month:'long', year:'numeric' });
+
+  document.getElementById('final-content').innerHTML = `
+    <div class="medal">${medal}</div>
+    <div class="diploma-header">¡Aventura Completada!</div>
+    <div class="diploma-sub">Certificado de finalización · ${today}</div>
+    <div class="student-name-display">${state.studentName}</div>
+    <p style="color:#64748b;font-size:0.9rem;margin-bottom:20px">completó exitosamente los 3 Mundos de PoliMundo</p>
+
+    <div class="world-scores">
+      <div class="ws-card ws1">
+        <div class="ws-label">🔷 M1 Nombres</div>
+        <div class="ws-num">${state.score[0]}/5</div>
+      </div>
+      <div class="ws-card ws2">
+        <div class="ws-label">📐 M2 Aristas</div>
+        <div class="ws-num">${state.score[1]}/5</div>
+      </div>
+      <div class="ws-card ws3">
+        <div class="ws-label">📏 M3 Perímetro</div>
+        <div class="ws-num">${state.score[2]}/5</div>
+      </div>
+    </div>
+
+    <div class="total-score-big">
+      <div class="ts-label">ÍNDICE DE ACIERTOS TOTAL</div>
+      <div class="ts-num">${pct}%</div>
+      <div class="ts-sub">${total} de 15 respuestas correctas</div>
+    </div>
+
+    <p class="praise">${praise}</p>
+
+    <button class="btn btn-primary btn-pulse" onclick="restartAll()">
+      🔄 Jugar de Nuevo
+    </button>
+
+    <div class="teacher-sign">
+      Diseñado con ❤️ por la Prof. Daniela Mariño · Licenciatura en Matemáticas
+    </div>
+  `;
+
+  showScreen('screen-final');
+  launchConfetti();
+}
+
+function restartAll() {
+  state = {
+    studentName: state.studentName,
+    currentWorld: 0,
+    currentQuestion: 0,
+    lives: 3,
+    score: [0, 0, 0],
+    timerInterval: null,
+    timerValue: 30,
+    answered: false
+  };
+  document.getElementById('student-name').value = state.studentName;
+  showScreen('screen-welcome');
+}
+
+// ═══════════════════════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════════════════════
+function launchConfetti() {
+  const colors = ['#f59e0b','#ef4444','#6366f1','#10b981','#fbbf24','#ec4899','#3b82f6'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const size = Math.random() * 10 + 6;
+      el.style.cssText = `
+        width: ${size}px; height: ${size * 0.4}px;
+        left: ${Math.random() * 100}vw;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        animation-duration: ${Math.random() * 2 + 2}s;
+        animation-delay: ${Math.random() * 1.5}s;
+        transform: rotate(${Math.random() * 360}deg);
+      `;
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }, i * 25);
+  }
+}
+</script>
+</body>
+</html>
